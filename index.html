@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ظبط الدش — اتجاه القمر الصناعي</title>
+<meta name="description" content="اعرف اتجاه الطبق وزاوية الارتفاع وميل العدسة لأي قمر صناعي من مكانك، عشان تظبط الدش بنفسك.">
+<meta name="theme-color" content="#10172a">
+<style>
+:root{--navy:#10172a;--teal:#0eb4c2;--teal-d:#0a8a96;--orange:#ff6735;--bg:#f4f6fa;--card:#fff;--ink:#16203a;--muted:#5b6b82;--line:#e2e8f2;--ok:#0a8a5f}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+header{display:flex;align-items:center;gap:10px;padding:6px 2px 14px}
+.mark{width:38px;height:38px;border-radius:11px;background:var(--navy);display:grid;place-items:center;flex:none}
+.mark svg{width:24px;height:24px}
+h1{font-size:22px;margin:0;color:var(--navy)}
+.sub{color:var(--muted);font-size:13.5px;margin:2px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 12px;color:var(--navy)}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+select,input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+select:focus,input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:transparent}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;background:var(--teal-d);color:#fff}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#eef4f7;color:var(--navy)}
+.btn.orange{background:var(--orange)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.note.err{color:#b3261e}
+.hidden{display:none!important}
+.nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}
+.num{background:#f7fafc;border:1px solid var(--line);border-radius:13px;padding:12px 4px}
+.num b{display:block;font-size:24px;color:var(--navy);direction:ltr}
+.num span{font-size:12.5px;color:var(--muted)}
+.dirline{text-align:center;font-size:16px;margin:14px 0 0}
+.dirline b{color:var(--teal-d)}
+.compass-wrap{display:grid;place-items:center;padding:6px 0 2px}
+.compass{position:relative;width:min(280px,78vw);aspect-ratio:1}
+.compass svg{width:100%;height:100%;display:block}
+#dial{transform-origin:50% 50%;transition:transform .18s linear}
+.readout{text-align:center;margin-top:8px;font-size:15px}
+.readout b{color:var(--navy)}
+.readout .good{color:var(--ok);font-weight:700}
+ol.steps{margin:0;padding-inline-start:22px}
+ol.steps li{margin:0 0 9px}
+ol.steps li:last-child{margin-bottom:0}
+.small{font-size:12.5px;color:var(--muted);text-align:center;margin-top:16px}
+details{margin-top:12px}
+summary{cursor:pointer;font-size:14px;color:var(--teal-d);font-weight:600}
+.mt{margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#0eb4c2" stroke-width="1.8" stroke-linecap="round"><path d="M4 20a9 9 0 0 1 9-9" stroke="#ff6735"/><path d="M13 11 20 4"/><circle cx="20" cy="4" r="1.6" fill="#0eb4c2" stroke="none"/><path d="M4 20h7M7.5 20v-4"/></svg></div>
+  <div>
+    <h1>ظبط الدش</h1>
+    <p class="sub">اتجاه القمر الصناعي من مكانك، عشان تظبط الطبق بنفسك</p>
+  </div>
+</header>
+
+<section class="card">
+  <h2>١. مكانك</h2>
+  <button class="btn" id="gpsBtn" type="button">حدد مكاني من الموبايل</button>
+  <p class="note" id="locNote">هنطلب إذن الموقع مرة واحدة، ومكانك مش بيتبعت لأي حد، الحساب كله على موبايلك.</p>
+  <div class="mt">
+    <label for="city">أو اختار مدينتك</label>
+    <select id="city"><option value="">اختار مدينة…</option></select>
+  </div>
+  <details>
+    <summary>أو ادخل إحداثياتك يدوي</summary>
+    <div class="row mt">
+      <div><label for="lat">خط العرض</label><input id="lat" inputmode="decimal" placeholder="30.04" dir="ltr"></div>
+      <div><label for="lon">خط الطول</label><input id="lon" inputmode="decimal" placeholder="31.24" dir="ltr"></div>
+    </div>
+    <button class="btn ghost mt" id="manualBtn" type="button">استخدم الإحداثيات دي</button>
+  </details>
+</section>
+
+<section class="card">
+  <h2>٢. القمر الصناعي</h2>
+  <label for="sat">اختار القمر</label>
+  <select id="sat"></select>
+  <details>
+    <summary>القمر اللي عايزه مش في القائمة؟ ادخل درجته يدوي</summary>
+    <div class="row mt">
+      <div><label for="orbDeg">الدرجة المدارية</label><input id="orbDeg" inputmode="decimal" placeholder="7" dir="ltr"></div>
+      <div><label for="orbDir">شرق ولا غرب</label>
+        <select id="orbDir"><option value="W">غرب W</option><option value="E">شرق E</option></select>
+      </div>
+    </div>
+    <button class="btn ghost mt" id="orbBtn" type="button">استخدم الدرجة دي</button>
+    <p class="note" id="orbNote">مثال: نايل سات درجته ٧ غرب، وبدر ٢٦ شرق.</p>
+  </details>
+</section>
+
+<section class="card hidden" id="result">
+  <h2>٣. ظبط الطبق على الأرقام دي</h2>
+  <div class="nums">
+    <div class="num"><b id="az">—</b><span>الاتجاه (أزيموث)</span></div>
+    <div class="num"><b id="el">—</b><span>زاوية الارتفاع</span></div>
+    <div class="num"><b id="skew">—</b><span>ميل العدسة LNB</span></div>
+  </div>
+  <p class="dirline" id="dirLine"></p>
+  <p class="note" id="skewNote"></p>
+
+  <div class="compass-wrap">
+    <div class="compass" role="img" aria-label="بوصلة اتجاه الطبق">
+      <svg viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="96" fill="#f7fafc" stroke="#e2e8f2"/>
+        <g id="dial"></g>
+        <g id="targetArrow">
+          <polygon points="100,14 108,44 100,37 92,44" fill="#ff6735"/>
+        </g>
+        <circle cx="100" cy="100" r="6" fill="#10172a"/>
+        <polygon points="100,2 105,14 95,14" fill="#10172a"/>
+      </svg>
+    </div>
+  </div>
+  <p class="readout" id="readout">السهم البرتقالي هو اتجاه القمر. لف الموبايل لحد ما السهم يبقى فوق خالص.</p>
+  <button class="btn orange mt hidden" id="compassBtn" type="button">شغّل بوصلة الموبايل</button>
+  <p class="note" id="compassNote"></p>
+</section>
+
+<section class="card">
+  <h2>خطوات ظبط الدش</h2>
+  <ol class="steps">
+    <li>ثبّت الطبق على حامل ثابت ومستوي، واتأكد إن مفيش مبنى أو شجرة في اتجاه القمر.</li>
+    <li>ظبط زاوية الارتفاع الأول على الرقم اللي فوق من مسطرة الطبق الجانبية.</li>
+    <li>وجّه الطبق لاتجاه القمر بالبوصلة، وبعدين لفّه يمين وشمال ببطء شديد وانت باصص على شريط جودة الإشارة في الريسيفر، مش قوة الإشارة.</li>
+    <li>لما تلقط إشارة، حرّك الطبق فوق وتحت حركات صغيرة لحد ما الجودة تعلى على الآخر، وبعدين اربط المسامير بالتدريج.</li>
+    <li>آخر حاجة لف العدسة (LNB) حوالين نفسها بزاوية الميل اللي فوق، حركات صغيرة، لحد ما الجودة توصل لأحسن حاجة.</li>
+  </ol>
+  <p class="note">البوصلة في الموبايل بتتأثر بالمعدن والطبق نفسه، فخد الاتجاه تقريبي واعتمد في الآخر على جودة الإشارة. وخلي بالك وانت على السطح.</p>
+</section>
+
+<p class="small">الأرقام محسوبة من موقعك ودرجة القمر المدارية. الاتجاه بالشمال الحقيقي، والبوصلة بتصحح فرق الشمال المغناطيسي في مصر تقريباً.</p>
+</div>
+
+<script>
+"use strict";
+var SATS=[
+ ["نايل سات / يوتلسات ٧ غرب",-7],
+ ["بدر (عرب سات) ٢٦ شرق",26],
+ ["هوت بيرد ١٣ شرق",13],
+ ["يوتلسات ٩ شرق",9],
+ ["أموس ٤ غرب",-4],
+ ["ثور ٠.٨ غرب",-0.8],
+ ["يوتلسات ١٦ شرق",16],
+ ["أسترا ١٩.٢ شرق",19.2],
+ ["سهيل سات ٢٥.٥ شرق",25.5],
+ ["أسترا ٢٨.٢ شرق",28.2],
+ ["يوتلسات ٣٦ شرق",36],
+ ["تركسات ٤٢ شرق",42],
+ ["ياه سات ٥٢.٥ شرق",52.5],
+ ["هيسباسات ٣٠ غرب",-30],
+ ["SES-4 — ٢٢ غرب",-22],
+ ["إنتلسات ٩٠١ — ١٨ غرب",-18],
+ ["تلستار ١٢ — ١٥ غرب",-15],
+ ["يوتلسات ١٢.٥ غرب",-12.5],
+ ["إكسبريس AM44 — ١١ غرب",-11],
+ ["يوتلسات ٨ غرب",-8],
+ ["يوتلسات ٥ غرب",-5],
+ ["يوتلسات ٣ شرق",3],
+ ["أسترا ٤A / SES-5 — ٤.٨ شرق",4.8],
+ ["يوتلسات ٧ شرق",7],
+ ["يوتلسات ١٠ شرق",10],
+ ["يوتلسات ٢١.٥ شرق",21.5],
+ ["أسترا ٣ — ٢٣.٥ شرق",23.5],
+ ["يوتلسات ٣٣ شرق",33],
+ ["هيلاس سات ٣٩ شرق",39],
+ ["إنتلسات ٣٨ — ٤٥ شرق",45],
+ ["أذربيجان سات ٤٦ شرق",46],
+ ["يوتلسات ٤٨ شرق",48],
+ ["يامل ٦٠١ — ٤٩ شرق",49],
+ ["تركمان سات ٥٢ شرق",52],
+ ["إكسبريس AM6 — ٥٣ شرق",53],
+ ["إكسبريس AT1 — ٥٦ شرق",56],
+ ["NSS-12 — ٥٧ شرق",57],
+ ["إنتلسات ٣٣e — ٦٠ شرق",60],
+ ["إنتلسات ٣٩ — ٦٢ شرق",62],
+ ["إنتلسات ١٧ — ٦٦ شرق",66],
+ ["إنتلسات ٢٠ — ٦٨.٥ شرق",68.5],
+ ["يوتلسات ٧٠.٥ شرق",70.5],
+ ["ABS-2 — ٧٥ شرق",75],
+ ["أبستار ٧ — ٧٦.٥ شرق",76.5],
+ ["تايكوم ٧٨.٥ شرق",78.5],
+ ["ST-2 — ٨٨ شرق",88],
+ ["مياسات ٩١.٥ شرق",91.5],
+ ["SES-8 — ٩٥ شرق",95],
+ ["آسيا سات ٥ — ١٠٠.٥ شرق",100.5]
+];
+var CITIES=[
+ ["القاهرة",30.04,31.24],["الجيزة وكرداسة",30.03,31.11],["إسكندرية",31.20,29.92],
+ ["المنصورة",31.04,31.38],["طنطا",30.79,31.00],["الزقازيق",30.59,31.50],
+ ["الإسماعيلية",30.60,32.27],["بورسعيد",31.26,32.30],["السويس",29.97,32.55],
+ ["الفيوم",29.31,30.84],["بني سويف",29.07,31.10],["المنيا",28.11,30.75],
+ ["أسيوط",27.18,31.18],["سوهاج",26.56,31.69],["قنا",26.16,32.72],
+ ["الأقصر",25.69,32.64],["أسوان",24.09,32.90],["الغردقة",27.26,33.81],
+ ["شرم الشيخ",27.92,34.33],["مرسى مطروح",31.35,27.24]
+];
+var $=function(id){return document.getElementById(id)};
+var satSel=$("sat"),citySel=$("city");
+SATS.forEach(function(s,i){var o=document.createElement("option");o.value=i;o.textContent=s[0];satSel.appendChild(o)});
+CITIES.forEach(function(c,i){var o=document.createElement("option");o.value=i;o.textContent=c[0];citySel.appendChild(o)});
+
+var loc=null, target=null, heading=null, compassOn=false, customSat=null;
+/* magnetic declination in Egypt is roughly +4 to +5 degrees east */
+var DECL=4.8;
+
+function rad(d){return d*Math.PI/180}
+function deg(r){return r*180/Math.PI}
+function calc(lat,lon,satLon){
+  var phi=rad(lat), d=rad(satLon-lon);
+  var az=(deg(Math.atan2(Math.sin(d),-Math.sin(phi)*Math.cos(d)))+360)%360;
+  var cg=Math.cos(phi)*Math.cos(d);
+  var el=deg(Math.atan2(cg-6378/42164,Math.sqrt(Math.max(0,1-cg*cg))));
+  var skew=-deg(Math.atan(Math.sin(d)/Math.tan(phi)));
+  return {az:az,el:el,skew:skew};
+}
+var DIRS=["شمال","شمال شرق","شرق","جنوب شرق","جنوب","جنوب غرب","غرب","شمال غرب"];
+function dirName(az){return DIRS[Math.round(az/45)%8]}
+
+function update(){
+  if(!loc)return;
+  var satLon=customSat!==null?customSat:SATS[Number(satSel.value)][1];
+  target=calc(loc.lat,loc.lon,satLon);
+  $("result").classList.remove("hidden");
+  $("az").textContent=target.az.toFixed(0)+"°";
+  $("el").textContent=target.el.toFixed(0)+"°";
+  $("skew").textContent=Math.abs(target.skew).toFixed(0)+"°";
+  $("dirLine").innerHTML="وجّه الطبق ناحية <b>"+dirName(target.az)+"</b>، وارفعه <b>"+target.el.toFixed(0)+" درجة</b> فوق الأفق.";
+  var how=target.skew>=0?"مع عقارب الساعة":"عكس عقارب الساعة";
+  $("skewNote").textContent="ميل العدسة: لف الـLNB "+how+" "+Math.abs(target.skew).toFixed(0)+" درجة وانت واقف ورا الطبق وباصص للقمر.";
+  if(target.el<0)$("dirLine").innerHTML="القمر ده تحت الأفق من مكانك، مش هيتلقط من هنا. اختار قمر تاني.";
+  drawCompass();
+  $("result").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* compass dial */
+(function(){
+  var g=$("dial"),s="";
+  for(var a=0;a<360;a+=15){
+    var big=a%90===0, r1=big?78:86, r2=94, t=rad(a);
+    s+='<line x1="'+(100+r1*Math.sin(t))+'" y1="'+(100-r1*Math.cos(t))+'" x2="'+(100+r2*Math.sin(t))+'" y2="'+(100-r2*Math.cos(t))+'" stroke="'+(big?"#10172a":"#c3cede")+'" stroke-width="'+(big?2.4:1.2)+'"/>';
+  }
+  var labels=[["ش",0,"#b3261e"],["شرق",90,"#10172a"],["جنوب",180,"#10172a"],["غرب",270,"#10172a"]];
+  labels.forEach(function(L){
+    var t=rad(L[1]);
+    s+='<text x="'+(100+64*Math.sin(t))+'" y="'+(100-64*Math.cos(t)+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="'+L[2]+'">'+L[0]+'</text>';
+  });
+  g.innerHTML=s;
+})();
+
+function drawCompass(){
+  if(!target)return;
+  var arrow=$("targetArrow"), dial=$("dial");
+  if(compassOn&&heading!==null){
+    /* heading is magnetic; convert target true azimuth to magnetic */
+    var magTarget=(target.az-DECL+360)%360;
+    var rel=((magTarget-heading)+540)%360-180;
+    dial.style.transform="rotate("+(-heading)+"deg)";
+    arrow.setAttribute("transform","rotate("+rel+" 100 100)");
+    var abs=Math.abs(rel);
+    if(abs<=3)$("readout").innerHTML='<span class="good">تمام، الموبايل موجه للقمر. وجّه الطبق في نفس الاتجاه.</span>';
+    else $("readout").innerHTML="لف <b>"+(rel>0?"يمين":"شمال")+" "+abs.toFixed(0)+" درجة</b> لحد ما السهم البرتقالي يبقى فوق خالص.";
+  }else{
+    dial.style.transform="rotate(0deg)";
+    arrow.setAttribute("transform","rotate("+target.az+" 100 100)");
+    $("readout").textContent="السهم البرتقالي هو اتجاه القمر على البوصلة: "+target.az.toFixed(0)+" درجة، ناحية "+dirName(target.az)+".";
+  }
+}
+
+function setLoc(lat,lon,label){
+  loc={lat:lat,lon:lon};
+  $("locNote").className="note";
+  $("locNote").textContent="مكانك: "+label+" ("+lat.toFixed(2)+"، "+lon.toFixed(2)+")";
+  update();
+}
+$("gpsBtn").addEventListener("click",function(){
+  if(!navigator.geolocation){$("locNote").className="note err";$("locNote").textContent="المتصفح مش بيدعم تحديد الموقع، اختار مدينتك من تحت.";return}
+  $("locNote").className="note";$("locNote").textContent="بنحدد مكانك…";
+  navigator.geolocation.getCurrentPosition(function(p){
+    setLoc(p.coords.latitude,p.coords.longitude,"من الموبايل");
+  },function(){
+    $("locNote").className="note err";
+    $("locNote").textContent="معرفناش نحدد مكانك، يمكن رفضت الإذن. اختار مدينتك من تحت أو ادخل إحداثياتك.";
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:600000});
+});
+citySel.addEventListener("change",function(){
+  if(citySel.value==="")return;
+  var c=CITIES[Number(citySel.value)];setLoc(c[1],c[2],c[0]);
+});
+$("manualBtn").addEventListener("click",function(){
+  var lat=parseFloat($("lat").value),lon=parseFloat($("lon").value);
+  if(isNaN(lat)||isNaN(lon)||lat<-90||lat>90||lon<-180||lon>180){
+    $("locNote").className="note err";$("locNote").textContent="الإحداثيات مش صح، راجعها وحاول تاني.";return;
+  }
+  setLoc(lat,lon,"يدوي");
+});
+satSel.addEventListener("change",function(){customSat=null;$("orbNote").textContent="مثال: نايل سات درجته ٧ غرب، وبدر ٢٦ شرق.";update()});
+$("orbBtn").addEventListener("click",function(){
+  var d=parseFloat($("orbDeg").value);
+  if(isNaN(d)||d<0||d>180){$("orbNote").textContent="الدرجة مش صح، ادخل رقم من ٠ لحد ١٨٠ واختار شرق أو غرب.";return}
+  customSat=$("orbDir").value==="W"?-d:d;
+  $("orbNote").textContent="تمام، بنحسب على قمر درجته "+d+" "+($("orbDir").value==="W"?"غرب":"شرق")+"."+(loc?"":" حدد مكانك فوق عشان تظهر الأرقام.");
+  update();
+});
+
+/* device compass */
+function onOrient(e){
+  var h=null;
+  if(typeof e.webkitCompassHeading==="number")h=e.webkitCompassHeading;
+  else if(e.alpha!==null&&e.alpha!==undefined)h=(360-e.alpha)%360;
+  if(h===null||isNaN(h))return;
+  heading=h;compassOn=true;drawCompass();
+}
+function startCompass(){
+  window.addEventListener("deviceorientationabsolute",onOrient,true);
+  window.addEventListener("deviceorientation",onOrient,true);
+  $("compassBtn").classList.add("hidden");
+  $("compassNote").textContent="لو السهم مش بيتحرك وانت بتلف الموبايل، حساس البوصلة مش متاح، استخدم الأرقام فوق.";
+  setTimeout(function(){
+    if(heading===null)$("compassNote").textContent="حساس البوصلة مش متاح على الجهاز ده، استخدم الأرقام والاتجاه اللي فوق.";
+  },2500);
+}
+if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){
+  $("compassBtn").classList.remove("hidden");
+  $("compassBtn").addEventListener("click",function(){
+    DeviceOrientationEvent.requestPermission().then(function(r){
+      if(r==="granted")startCompass();
+      else $("compassNote").textContent="رفضت إذن البوصلة، استخدم الأرقام والاتجاه اللي فوق.";
+    }).catch(function(){$("compassNote").textContent="معرفناش نشغل البوصلة، استخدم الأرقام اللي فوق."});
+  });
+}else if(window.DeviceOrientationEvent){
+  startCompass();
+}else{
+  $("compassNote").textContent="حساس البوصلة مش متاح على الجهاز ده، استخدم الأرقام والاتجاه اللي فوق.";
+}
+</script>
+</body>
+</html>
